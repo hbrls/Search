@@ -8,12 +8,12 @@
     "docx": true
   },
   "include_human_feedback": false,
-  "follow_guidelines": false,
+  "follow_guidelines": true,
   "model": "gpt-5.4",
   "guidelines": [
     "The report MUST be written in APA format",
     "Each sub section MUST include supporting sources using hyperlinks. If none exist, erase the sub section or rewrite it to be a part of the previous section",
-    "The report MUST be written in spanish"
+    "The report MUST be written in Chinese"
   ],
   "verbose": true
 }
