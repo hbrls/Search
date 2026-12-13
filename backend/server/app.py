@@ -5,7 +5,6 @@ import time
 import logging
 import sys
 import warnings
-from pathlib import Path
 
 # Suppress Pydantic V2 migration warnings
 warnings.filterwarnings("ignore", message="Valid config keys have changed in V2")
@@ -20,6 +19,14 @@ from pydantic import BaseModel, ConfigDict
 
 # Add the parent directory to sys.path to make sure we can import from server
 sys.path.insert(0, os.path.abspath(os.path.dirname(os.path.dirname(__file__))))
+
+# Initialize the product runtime before importing anything that reads the
+# environment or builds research engines: it resolves GPTR_DATA_DIR, loads
+# <data_dir>/.env and pins the working directory. This also runs when the
+# app is imported directly by Uvicorn, not only via main.py.
+from backend.runtime import init_runtime
+
+RUNTIME_PATHS = init_runtime()
 
 from server.websocket_manager import WebSocketManager
 from server.server_utils import (
@@ -133,10 +140,13 @@ app.mount("/site", StaticFiles(directory=frontend_dir), name="site")
 # WebSocket manager
 manager = WebSocketManager()
 
-report_store = ReportStore(Path(os.getenv('REPORT_STORE_PATH', os.path.join('data', 'reports.json'))))
+# The report store always lives under the data directory; REPORT_STORE_PATH
+# is no longer read.
+report_store = ReportStore(RUNTIME_PATHS.report_store_path)
 
-# Constants
-DOC_PATH = os.getenv("DOC_PATH", "./my-docs")
+# Uploaded documents always live under the data directory; init_runtime()
+# pins DOC_PATH to this absolute path for the upstream document pipeline.
+DOC_PATH = str(RUNTIME_PATHS.documents_dir)
 
 # Startup event
 
@@ -475,4 +485,3 @@ async def chat(chat_request: ChatRequest):
     except Exception as e:
         logger.error(f"Error processing chat request: {str(e)}", exc_info=True)
         return {"error": str(e)}
-

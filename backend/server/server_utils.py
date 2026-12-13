@@ -292,14 +292,26 @@ def get_config_dict(
         "SERPER_API_KEY": serper_api_key or os.getenv("SERPER_API_KEY", ""),
         "SEARX_URL": searx_url or os.getenv("SEARX_URL", ""),
         "LANGCHAIN_TRACING_V2": os.getenv("LANGCHAIN_TRACING_V2", "true"),
-        "DOC_PATH": os.getenv("DOC_PATH", "./my-docs"),
         "RETRIEVER": os.getenv("RETRIEVER", ""),
         "EMBEDDING_MODEL": os.getenv("OPENAI_EMBEDDING_MODEL", "")
     }
 
 
+# Directory values are owned by backend.runtime after startup: neither the
+# data root nor any derived directory may be moved by a config update.
+_LOCKED_ENV_KEYS = frozenset({
+    "GPTR_DATA_DIR",
+    "DOC_PATH",
+    "LOG_DIR",
+    "REPORT_STORE_PATH",
+    "PYTHON_DOTENV_DISABLED",
+})
+
+
 def update_environment_variables(config: Dict[str, str]):
     for key, value in config.items():
+        if key in _LOCKED_ENV_KEYS:
+            continue
         os.environ[key] = value
 
 
