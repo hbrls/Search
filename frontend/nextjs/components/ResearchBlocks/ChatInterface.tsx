@@ -1,3 +1,4 @@
+import { getBackendUrl } from '@/helpers/getHost';
 import React, { useState, useEffect, useRef } from 'react';
 import { ChatMessage } from '../../types/data';
 import ChatInput from './elements/ChatInput';
@@ -62,7 +63,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     
     try {
       // Make API call to chat endpoint
-      const response = await fetch('/api/chat', {
+      const response = await fetch(getBackendUrl('/api/chat'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -1,5 +1,6 @@
 'use client';
 
+import { getBackendUrl } from '@/helpers/getHost';
 import { useEffect, useRef, useState } from 'react';
 import type { RunState } from '@/lib/research/run';
 import { useCitedHtml } from './Sheet';
@@ -31,7 +32,7 @@ export function useChat(report: string, initial: ChatMessage[] = []) {
 
     let patch: Partial<ChatMessage>;
     try {
-      const res = await fetch('/api/chat', {
+      const res = await fetch(getBackendUrl('/api/chat'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ report, messages: [...settled, { role: 'user', content: q }].map(({ role, content }) => ({ role, content })) }),

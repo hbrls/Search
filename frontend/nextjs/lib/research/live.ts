@@ -1,5 +1,5 @@
 import { v4 as uuid } from 'uuid';
-import { getHost } from '@/helpers/getHost';
+import { getBackendUrl, getHost, getWebSocketUrl } from '@/helpers/getHost';
 import { startPayload, type BriefValue } from './brief';
 import { parseEvent, type ResearchEvent } from './events';
 import { reportsStore, saveReport, updateReport, type StoredChatMessage, type StoredReport } from './reports';
@@ -55,8 +55,6 @@ const push = (id: string, event: ResearchEvent) => {
   if (run) update(id, { events: [...run.events, event] });
 };
 
-const wsUrl = () => `${getHost().replace(/\/+$/, '').replace(/^http/, 'ws')}/ws`;
-
 /** Keeps the question and brief for this tab, so a reload mid run can offer to start it again. */
 export function rememberedRun(id: string): { question: string; brief: BriefValue } | null {
   try {
@@ -68,7 +66,7 @@ export function rememberedRun(id: string): { question: string; brief: BriefValue
 
 const fetchText = async (path: string) => {
   try {
-    const res = await fetch(`/${path}`);
+    const res = await fetch(getBackendUrl(path));
     return res.ok ? await res.text() : '';
   } catch {
     return '';
@@ -114,7 +112,7 @@ function connect(id: string) {
   const run = runs.get(id)!;
   let opened = false;
   let heartbeat: number | undefined;
-  const socket = new WebSocket(wsUrl());
+  const socket = new WebSocket(getWebSocketUrl());
   sockets.set(id, socket);
 
   socket.onopen = () => {

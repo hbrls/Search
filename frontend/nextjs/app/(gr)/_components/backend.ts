@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useSyncExternalStore } from 'react';
-import { getHost } from '@/helpers/getHost';
+import { getBackendUrl, getHost } from '@/helpers/getHost';
 
 export type BackendStatus = 'checking' | 'online' | 'offline';
 
@@ -22,11 +22,12 @@ const set = (patch: Partial<BackendState>) => {
 };
 
 async function check() {
-  const host = getHost();
-  set({ host, status: 'checking' });
+  set({ status: 'checking' });
   try {
+    const host = getHost();
+    set({ host });
     // A backend busy with a run can stall its event loop for seconds; that is not offline.
-    const res = await fetch(`${host.replace(/\/+$/, '')}/files/`, { signal: AbortSignal.timeout(10_000) });
+    const res = await fetch(getBackendUrl('/files/'), { signal: AbortSignal.timeout(10_000) });
     if (!res.ok) throw new Error(String(res.status));
     const data: unknown = await res.json();
     const files = (data as { files?: unknown }).files;
@@ -40,12 +41,12 @@ async function check() {
 async function upload(file: File) {
   const body = new FormData();
   body.append('file', file);
-  const res = await fetch(`${state.host.replace(/\/+$/, '')}/upload/`, { method: 'POST', body });
+  const res = await fetch(getBackendUrl('/upload/'), { method: 'POST', body });
   if (!res.ok) throw new Error(`Could not upload ${file.name}. The backend answered with ${res.status}.`);
 }
 
 async function remove(name: string) {
-  const res = await fetch(`${state.host.replace(/\/+$/, '')}/files/${encodeURIComponent(name)}`, { method: 'DELETE' });
+  const res = await fetch(getBackendUrl(`/files/${encodeURIComponent(name)}`), { method: 'DELETE' });
   if (!res.ok && res.status !== 404) throw new Error(`Could not remove ${name}. The backend answered with ${res.status}.`);
   set({ documents: state.documents.filter((d) => d !== name) });
 }

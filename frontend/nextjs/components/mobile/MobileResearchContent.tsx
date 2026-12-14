@@ -1,3 +1,4 @@
+import { getBackendUrl } from '@/helpers/getHost';
 import React, { useRef, useState, useEffect } from "react";
 import { useResearchHistoryContext } from "@/hooks/ResearchHistoryContext";
 import MobileChatPanel from "@/components/mobile/MobileChatPanel";
@@ -113,7 +114,7 @@ export default function MobileResearchContent({
       }));
       
       // Directly call the chat API
-      const response = await fetch('/api/chat', {
+      const response = await fetch(getBackendUrl('/api/chat'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

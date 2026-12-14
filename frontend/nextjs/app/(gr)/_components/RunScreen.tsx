@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+import { getBackendUrl } from '@/helpers/getHost';
 import type { RunState } from '@/lib/research/run';
 import { ChatComposer, ChatThread, useChat, type Chat, type ChatMessage } from './Chat';
 import { copyText } from './clipboard';
@@ -224,7 +225,7 @@ function Download({ run, sharePath }: { run: RunState; sharePath: string }) {
       {open && (
         <div id={id} role="menu" aria-label="Download" data-popover className={`${popoverPanel} right-0 w-[240px] py-2`}>
           {files.map((f) => (
-            <a key={f.key} role="menuitem" href={`/${run.files[f.key]}`} target="_blank" rel="noopener noreferrer" className={item} onClick={() => setOpen(false)}>
+            <a key={f.key} role="menuitem" href={getBackendUrl(run.files[f.key]!)} target="_blank" rel="noopener noreferrer" className={item} onClick={() => setOpen(false)}>
               {f.label}
               <span className="font-code text-[10.5px] uppercase tracking-[0.1em] text-ink-3">.{run.files[f.key]!.split('.').pop()}</span>
             </a>

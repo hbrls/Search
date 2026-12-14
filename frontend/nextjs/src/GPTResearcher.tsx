@@ -3,6 +3,7 @@ import './index.css';
 import React from 'react';
 import { useRef, useState, useEffect, useCallback } from "react";
 import { useWebSocket } from '../hooks/useWebSocket';
+import { getBackendUrl } from '../helpers/getHost';
 
 import { Data, ChatBoxSettings, QuestionData } from '../types/data';
 import { preprocessOrderedData } from '../utils/dataProcessing';
@@ -113,8 +114,7 @@ export const GPTResearcher = ({
       };
       
       // Call the chat API
-      const apiBaseUrl = process.env.NEXT_PUBLIC_GPTR_API_URL || '';
-      const response = await fetch(`${apiBaseUrl}/chat`, {
+      const response = await fetch(getBackendUrl('/api/chat'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -1,3 +1,4 @@
+import { getBackendUrl } from '@/helpers/getHost';
 import { reportLabel, type BriefValue } from './brief';
 import { parseEvent, type ResearchEvent } from './events';
 import { reduceRun, type RunState, type Source } from './run';
@@ -84,22 +85,22 @@ const json = async <T>(res: Response): Promise<T> => {
   return (await res.json()) as T;
 };
 
-export const listReports = async () => (await json<{ reports?: StoredReport[] }>(await fetch('/api/reports', { cache: 'no-store' }))).reports ?? [];
+export const listReports = async () => (await json<{ reports?: StoredReport[] }>(await fetch(getBackendUrl('/api/reports'), { cache: 'no-store' }))).reports ?? [];
 
 export async function getReport(id: string): Promise<StoredReport | null> {
-  const res = await fetch(`/api/reports/${encodeURIComponent(id)}`, { cache: 'no-store' });
+  const res = await fetch(getBackendUrl(`/api/reports/${encodeURIComponent(id)}`), { cache: 'no-store' });
   if (res.status === 404) return null;
   return (await json<{ report?: StoredReport }>(res)).report ?? null;
 }
 
 export const saveReport = async (report: StoredReport) =>
-  json(await fetch('/api/reports', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(report) }));
+  json(await fetch(getBackendUrl('/api/reports'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(report) }));
 
 export const updateReport = async (id: string, patch: Partial<StoredReport>) =>
-  json(await fetch(`/api/reports/${encodeURIComponent(id)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) }));
+  json(await fetch(getBackendUrl(`/api/reports/${encodeURIComponent(id)}`), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) }));
 
 export const deleteReport = async (id: string, keepalive = false) => {
-  const res = await fetch(`/api/reports/${encodeURIComponent(id)}`, { method: 'DELETE', keepalive });
+  const res = await fetch(getBackendUrl(`/api/reports/${encodeURIComponent(id)}`), { method: 'DELETE', keepalive });
   if (!res.ok && res.status !== 404) throw new Error(`The backend answered with ${res.status}.`);
 };
 

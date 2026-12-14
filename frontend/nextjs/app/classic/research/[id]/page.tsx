@@ -1,5 +1,6 @@
 "use client";
 
+import { getBackendUrl } from '@/helpers/getHost';
 import React, { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useResearchHistoryContext } from "@/hooks/ResearchHistoryContext";
@@ -135,7 +136,7 @@ export default function ResearchPage({ params }: { params: { id: string } }) {
       let foundInBackend = false;
       try {
         console.log(`Checking backend for research ${id}...`);
-        const response = await fetch(`/api/reports/${id}`);
+        const response = await fetch(getBackendUrl(`/api/reports/${id}`));
         
         if (response.ok) {
           console.log(`Found research ${id} in backend!`);
@@ -221,7 +222,7 @@ export default function ResearchPage({ params }: { params: { id: string } }) {
             chatMessages: Array.isArray(localItem.chatMessages) ? JSON.parse(JSON.stringify(localItem.chatMessages)) : [],
           };
           
-          const saveResponse = await fetch('/api/reports', {
+          const saveResponse = await fetch(getBackendUrl('/api/reports'), {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -358,7 +359,7 @@ export default function ResearchPage({ params }: { params: { id: string } }) {
       }));
       
       // Call the chat API
-      const response = await fetch(`/api/chat`, {
+      const response = await fetch(getBackendUrl(`/api/chat`), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import ImageModal from './ImageModal';
+import { getBackendUrl } from '../../helpers/getHost';
 
 type ImageType = any; // Simple type definition to avoid errors
 
@@ -57,7 +58,7 @@ export default function ImagesAlbum({ images }: ImagesAlbumProps) {
                         className="relative aspect-square bg-gray-700 rounded-lg overflow-hidden hover:shadow-lg transition-shadow duration-300"
                     >
                         <img
-                            src={image}
+                            src={getBackendUrl(image)}
                             alt={`Image ${index + 1}`}
                             className="absolute inset-0 w-full h-full object-cover cursor-pointer hover:opacity-90 transition-opacity duration-300"
                             onClick={() => openModal(image, index)}
@@ -70,7 +71,7 @@ export default function ImagesAlbum({ images }: ImagesAlbumProps) {
 
             {selectedImage && (
                 <ImageModal
-                    imageSrc={selectedImage}
+                    imageSrc={getBackendUrl(selectedImage)}
                     isOpen={isModalOpen}
                     onClose={closeModal}
                     onNext={nextImage}
