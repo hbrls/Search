@@ -1,4 +1,5 @@
 import withPWAInit from "@ducanh2912/next-pwa";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -21,4 +22,10 @@ const withPWA = withPWAInit({
   disable: process.env.NODE_ENV === "development",
 });
 
-export default withPWA(nextConfig);
+export default (phase) => withPWA({
+  ...nextConfig,
+  ...(phase !== PHASE_DEVELOPMENT_SERVER && {
+    output: 'export',
+    images: { ...nextConfig.images, unoptimized: true },
+  }),
+});

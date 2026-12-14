@@ -1,5 +1,9 @@
-import ResearchScreen from './ResearchScreen';
+import ResearchPage from './ResearchPage';
 
-export default function Page({ params }: { params: { id: string } }) {
-  return <ResearchScreen id={params.id} />;
+export function generateStaticParams() {
+  return [{ id: 'placeholder' }];
+}
+
+export default function Page() {
+  return <ResearchPage />;
 }

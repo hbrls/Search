@@ -5,6 +5,7 @@ import time
 import logging
 import sys
 import warnings
+from pathlib import Path
 
 # Suppress Pydantic V2 migration warnings
 warnings.filterwarnings("ignore", message="Valid config keys have changed in V2")
@@ -14,7 +15,7 @@ from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect, File, Uplo
 from contextlib import asynccontextmanager
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse, JSONResponse, HTMLResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict
 
 # Add the parent directory to sys.path to make sure we can import from server
@@ -43,6 +44,7 @@ from gpt_researcher.utils.enum import Tone
 from chat.chat import ChatAgentWithMemory
 
 from server.report_store import ReportStore
+from server.frontend import FrontendRewriteMiddleware
 from server.startup_checks import warn_about_missing_api_keys
 
 # MongoDB services removed - no database persistence needed
@@ -131,13 +133,8 @@ app.add_middleware(
 
 # Use default JSON response class
 
-# Mount static files for frontend
-# Get the absolute path to the frontend directory
-frontend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "frontend"))
-
-# Mount static directories
-app.mount("/static", StaticFiles(directory=os.path.join(frontend_dir, "static")), name="static")
-app.mount("/site", StaticFiles(directory=frontend_dir), name="site")
+# Runtime files take precedence over the frontend's root static mount.
+app.mount("/outputs", StaticFiles(directory=RUNTIME_PATHS.outputs_dir), name="outputs")
 
 # WebSocket manager
 manager = WebSocketManager()
@@ -157,21 +154,6 @@ DOC_PATH = str(RUNTIME_PATHS.documents_dir)
 
 
 # Routes
-@app.get("/", response_class=HTMLResponse)
-async def serve_frontend():
-    """Serve the main frontend HTML page."""
-    frontend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "frontend"))
-    index_path = os.path.join(frontend_dir, "index.html")
-    
-    if not os.path.exists(index_path):
-        raise HTTPException(status_code=404, detail="Frontend index.html not found")
-    
-    with open(index_path, "r", encoding="utf-8") as f:
-        content = f.read()
-    
-    return HTMLResponse(content=content)
-
-
 @app.get("/.well-known/agent-discovery.json")
 async def agent_discovery(request: Request):
     """Advertise GPT Researcher services via the Agent Discovery Protocol."""
@@ -487,3 +469,12 @@ async def chat(chat_request: ChatRequest):
     except Exception as e:
         logger.error(f"Error processing chat request: {str(e)}", exc_info=True)
         return {"error": str(e)}
+
+
+# Register after the API and WebSocket routes so static files cannot shadow them.
+frontend_dir = Path(__file__).resolve().parents[2] / "frontend" / "nextjs" / "out"
+if frontend_dir.is_dir():
+    app.add_middleware(FrontendRewriteMiddleware)
+    app.mount("/", StaticFiles(directory=frontend_dir, html=True), name="frontend")
+else:
+    logger.warning("Frontend export not found. Run pnpm --filter frontend run build.")
