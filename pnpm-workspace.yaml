@@ -1,0 +1,6 @@
+lockfile: true
+sharedWorkspaceLockfile: false
+
+packages:
+  - packages/*
+  - frontend/nextjs

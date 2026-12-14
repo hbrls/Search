@@ -1,5 +1,5 @@
 {
-  "name": "gpt-researcher-ui",
+  "name": "frontend",
   "description": "GPT Researcher frontend as a React component",
   "version": "0.1.74",
   "main": "dist/index.js",
@@ -13,7 +13,7 @@
   ],
   "private": false,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -H 0.0.0.0",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
