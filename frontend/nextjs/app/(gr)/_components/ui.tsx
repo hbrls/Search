@@ -80,7 +80,7 @@ function GitHubStar() {
   );
 }
 
-/** Which Python backend this browser talks to; the address is changed in Settings. */
+/** Shows the configured backend and opens its connection status in Settings. */
 export function Connection() {
   const backend = useBackend();
   const label = backend.status === 'online' ? bare(backend.host) : backend.status;

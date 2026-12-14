@@ -340,9 +340,8 @@ function DocumentsPanel({ brief, onChange }: { brief: BriefValue; onChange: (bri
 
 function BackendPanel() {
   const backend = useBackend();
-  const [draft, setDraft] = useState(backend.host);
   return (
-    <Section title="Python backend" hint="Where this browser sends research. Saved in this browser.">
+    <Section title="Python backend" hint={<span className="break-all font-code">{backend.host}</span>}>
       <p className="mt-4 flex items-center gap-2.5 text-[14px] leading-snug text-ink-2" role="status">
         <i
           className={`h-2 w-2 flex-none ${backend.status === 'online' ? 'bg-ink' : backend.status === 'offline' ? 'bg-rubric' : 'animate-[gr-blink_1s_steps(2,jump-none)_infinite] bg-ink-3'}`}
@@ -351,35 +350,12 @@ function BackendPanel() {
         {backend.status === 'online'
           ? `Connected. ${backend.documents.length} document${backend.documents.length === 1 ? '' : 's'} on the backend.`
           : backend.status === 'offline'
-            ? 'Not reachable. Start it from the repo with python main.py, or point to another address.'
+            ? 'Cannot reach the backend. Check that the server is running.'
             : 'Checking the connection.'}
       </p>
-      <form
-        className="mt-4 flex gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          backend.setHost(draft);
-        }}
-      >
-        <label className="min-w-0 flex-1">
-          <span className="sr-only">Backend address</span>
-          <input
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            placeholder="http://localhost:8000"
-            className="gr-input h-10 w-full bg-paper px-3 font-code text-[12.5px] outline-none shadow-[inset_0_0_0_1px_rgba(29,25,21,0.26)] focus:shadow-[inset_0_0_0_1px_#1A1612]"
-          />
-        </label>
-        <button type="submit" className="gr-btn-line h-10">
-          Connect
-        </button>
-      </form>
-      <div className="mt-3 flex items-center justify-between gap-4 text-[12.5px] text-ink-3">
-        <span>Leave it empty to use the default.</span>
-        <button type="button" onClick={() => void backend.check()} className="font-medium text-ink-2 hover:text-ink">
-          Check again
-        </button>
-      </div>
+      <button type="button" onClick={() => void backend.check()} className="gr-btn-line mt-4">
+        Check again
+      </button>
     </Section>
   );
 }
