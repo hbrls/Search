@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { getBackendUrl } from '@/helpers/getHost';
 
 const host = (url: string) => {
   try {
@@ -35,7 +36,7 @@ export default function Lightbox({ images, index, onIndex, onClose }: { images: 
     return () => document.removeEventListener('keydown', onKey);
   });
 
-  const src = images[index];
+  const src = getBackendUrl(images[index]);
   return (
     <div
       role="dialog"

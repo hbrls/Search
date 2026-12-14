@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { markdownToHtml } from '@/helpers/markdownHelper';
+import { getBackendUrl } from '@/helpers/getHost';
 import { numberCitations, sourceKey } from '@/lib/research/citations';
 import type { Activity, PlanReview, Question, RunState, Source } from '@/lib/research/run';
 import { Favicon, FaviconStack, Thumb, domainsBySources, faviconUrl } from './Favicon';
@@ -93,7 +94,7 @@ function Plate({ images, sources, onOpen }: { images: string[]; sources: Source[
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={src}
+                  src={getBackendUrl(src)}
                   alt=""
                   loading="lazy"
                   referrerPolicy="no-referrer"

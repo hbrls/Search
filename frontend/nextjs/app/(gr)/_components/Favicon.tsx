@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { getBackendUrl } from '@/helpers/getHost';
 
 export const faviconUrl = (domain: string) => `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
 
@@ -53,7 +54,7 @@ export function Thumb({ src, className = '' }: { src: string; className?: string
     <span className={`gr-in block overflow-hidden bg-paper-deep ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={src}
+        src={getBackendUrl(src)}
         alt=""
         loading="lazy"
         decoding="async"

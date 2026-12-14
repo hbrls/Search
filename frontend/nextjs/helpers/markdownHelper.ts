@@ -3,6 +3,7 @@ import html from 'remark-html';
 import remarkGfm from 'remark-gfm';
 import { Compatible } from "vfile";
 import DOMPurify from 'isomorphic-dompurify';
+import { getBackendUrl } from './getHost';
 
 /**
  * Adds target="_blank" and rel="noopener noreferrer" attributes to all links in HTML content
@@ -50,6 +51,10 @@ export const markdownToHtml = async (markdown: Compatible | string): Promise<str
     // Apply fixes
     htmlString = fixListItemParagraphIssue(htmlString);
     htmlString = addTargetBlankToLinks(htmlString);
+    htmlString = htmlString.replace(
+      /\b(src|href)=(["'])(\/?outputs\/[^"']*)\2/gi,
+      (_, attr: string, quote: string, path: string) => `${attr}=${quote}${getBackendUrl(path)}${quote}`
+    );
 
     // Sanitize the final HTML to prevent XSS. Report content is derived from
     // untrusted sources (scraped web pages and LLM output) and is rendered via
@@ -61,4 +66,4 @@ export const markdownToHtml = async (markdown: Compatible | string): Promise<str
     console.error('Error converting Markdown to HTML:', error);
     return ''; // Handle error gracefully, return empty string or default content
   }
-}; 
+};
