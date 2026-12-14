@@ -18,13 +18,9 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener);
 };
 
-/** The mocks never read or write the settings saved in this browser. */
-const persists = () => !window.location.pathname.startsWith('/mocks');
-
 function load() {
   if (loaded) return;
   loaded = true;
-  if (!persists()) return;
   try {
     const saved = localStorage.getItem(BRIEF_KEY);
     if (saved) brief = parseBrief(JSON.parse(saved));
@@ -36,12 +32,10 @@ function load() {
 export function setBrief(next: BriefValue) {
   load();
   brief = next;
-  if (persists()) {
-    try {
-      localStorage.setItem(BRIEF_KEY, JSON.stringify(next));
-    } catch {
-      // Private mode or a full quota: the brief still applies for this visit.
-    }
+  try {
+    localStorage.setItem(BRIEF_KEY, JSON.stringify(next));
+  } catch {
+    // Private mode or a full quota: the brief still applies for this visit.
   }
   emit();
 }
