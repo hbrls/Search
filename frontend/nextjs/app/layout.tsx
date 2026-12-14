@@ -1,10 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Lexend } from "next/font/google";
-import PlausibleProvider from "next-plausible";
-import { GoogleAnalytics } from '@next/third-parties/google'
 import { ResearchHistoryProvider } from "@/hooks/ResearchHistoryContext";
 import "./globals.css";
-import Script from 'next/script';
 
 const inter = Lexend({ subsets: ["latin"] });
 
@@ -63,8 +60,6 @@ export default function RootLayout({
   return (
     <html className="gptr-root" lang="en" suppressHydrationWarning>
       <head>
-        <PlausibleProvider domain="localhost:3000" />
-        <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID!} />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
       </head>

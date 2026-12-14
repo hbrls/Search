@@ -4,7 +4,6 @@ import ToneSelector from "../Settings/ToneSelector";
 import MCPSelector from "../Settings/MCPSelector";
 import LayoutSelector from "../Settings/LayoutSelector";
 import DomainFilter from "./DomainFilter";
-import { useAnalytics } from "../../hooks/useAnalytics";
 import { ChatBoxSettings, Domain, MCPConfig } from '@/types/data';
 
 interface ResearchFormProps {
@@ -23,7 +22,6 @@ export default function ResearchForm({
   setChatBoxSettings,
   onFormSubmit,
 }: ResearchFormProps) {
-  const { trackResearchQuery } = useAnalytics();
   const [task, setTask] = useState("");
   const [newDomain, setNewDomain] = useState('');
 
