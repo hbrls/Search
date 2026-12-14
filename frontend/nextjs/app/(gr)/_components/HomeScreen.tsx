@@ -8,7 +8,7 @@ import { checkMcp } from '@/lib/research/mcp';
 import { useBackend } from './backend';
 import Brief, { type BriefField } from './Brief';
 import { FaviconStack } from './Favicon';
-import { useLinks, useMock } from './mode';
+import { useLinks } from './mode';
 import { openSettings, useBrief, type SettingsTab } from './preferences';
 import { Arrow, Connection } from './ui';
 import { useReports } from './useReports';
@@ -31,7 +31,6 @@ export default function HomeScreen({
   initialQuestion?: string;
 }) {
   const router = useRouter();
-  const mock = useMock();
   const links = useLinks();
   const backend = useBackend();
   const { rows: recent } = useReports();
@@ -64,7 +63,6 @@ export default function HomeScreen({
 
   const start = async () => {
     if (!canStart) return;
-    if (mock) return router.push('/mocks/run');
     setStarting(true);
     setProblem('');
     try {

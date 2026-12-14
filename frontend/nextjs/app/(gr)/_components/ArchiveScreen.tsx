@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { deleteReport, reportsStore, type ReportRow } from '@/lib/research/reports';
 import { FaviconStack } from './Favicon';
-import { useLinks, useMock } from './mode';
+import { useLinks } from './mode';
 import { Arrow, Eye } from './ui';
 import { useReports } from './useReports';
 
@@ -12,7 +12,6 @@ const TYPES = ['Summary', 'Detailed', 'Deep', 'Multi agent'];
 const UNDO_MS = 6000;
 
 export default function ArchiveScreen() {
-  const mock = useMock();
   const links = useLinks();
   const { rows: all, status } = useReports();
   const [filter, setFilter] = useState('All');
@@ -29,7 +28,6 @@ export default function ArchiveScreen() {
   const commit = useCallback(
     (id: string, keepalive = false) => {
       pendingDelete.current = undefined;
-      if (mock) return;
       deleteReport(id, keepalive)
         .then(() => reportsStore.drop(id))
         .catch(() => {
@@ -37,7 +35,7 @@ export default function ArchiveScreen() {
           setProblem('Could not delete that report. The backend did not answer, so it is still in the archive.');
         });
     },
-    [mock],
+    [],
   );
 
   useEffect(() => {
