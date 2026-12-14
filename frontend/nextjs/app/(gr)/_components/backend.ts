@@ -21,7 +21,8 @@ const set = (patch: Partial<BackendState>) => {
   listeners.forEach((l) => l());
 };
 
-async function check(host = state.host) {
+async function check() {
+  const host = getHost();
   set({ host, status: 'checking' });
   try {
     // A backend busy with a run can stall its event loop for seconds; that is not offline.
@@ -33,14 +34,6 @@ async function check(host = state.host) {
   } catch {
     set({ status: 'offline', documents: [] });
   }
-}
-
-/** Saves the address the same way the current app reads it, so both UIs follow it. */
-function setHost(url: string) {
-  const clean = url.trim().replace(/\/+$/, '');
-  if (clean) localStorage.setItem('GPTR_API_URL', clean);
-  else localStorage.removeItem('GPTR_API_URL');
-  void check(clean || getHost());
 }
 
 /** Puts a file in the backend's document folder, which `local` and `hybrid` research read. */
@@ -73,8 +66,8 @@ export function useBackend() {
       set({ host: getHost(), status: 'offline' });
       return;
     }
-    void check(getHost());
+    void check();
   }, []);
 
-  return { ...snapshot, check: () => check(), setHost, upload, remove };
+  return { ...snapshot, check, upload, remove };
 }
