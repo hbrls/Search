@@ -10,6 +10,9 @@ body:has(.gr).app-container::after {
 }
 
 .gr {
+  --font-display: 'Gelasio', Georgia, 'Times New Roman', serif;
+  --font-body: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-code: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   font-variant-numeric: lining-nums;

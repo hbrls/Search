@@ -1,9 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Lexend } from "next/font/google";
 import { ResearchHistoryProvider } from "@/hooks/ResearchHistoryContext";
 import "./globals.css";
-
-const inter = Lexend({ subsets: ["latin"] });
 
 let title = "GPT Researcher";
 let description =
@@ -64,7 +61,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
       </head>
       <body
-        className={`app-container ${inter.className} flex min-h-screen flex-col justify-between`}
+        className="app-container flex min-h-screen flex-col justify-between"
         suppressHydrationWarning
       >
         <ResearchHistoryProvider>

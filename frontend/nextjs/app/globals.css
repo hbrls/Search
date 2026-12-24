@@ -42,7 +42,7 @@ textarea {
 }
 
 body {
-  font-family: 'GeistSans', sans-serif;
+  font-family: 'Lexend', 'GeistSans', ui-sans-serif, system-ui, sans-serif;
   /* font-family: 'Inter', sans-serif; */
   /* font-family: 'Montserrat', sans-serif; */
   line-height: 1.6;
